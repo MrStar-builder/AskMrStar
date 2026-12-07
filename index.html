@@ -697,7 +697,9 @@
       signInAnonymously,
       signInWithEmailAndPassword,
       signOut,
-      onAuthStateChanged
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     import {
       getFirestore,
@@ -750,7 +752,17 @@
     let allAdminDocs = [];
     let adminAskerLabels = {};
     let unsubscribeAdminLabels = null;
-    const NICKNAME_SESSION_KEY = "mrstar_asker_nickname";
+    const NICKNAME_STORAGE_KEY = "mrstar_asker_nickname";
+
+    // Giữ UID ẩn danh của người hỏi sau khi đóng/mở lại trình duyệt.
+    // Firebase mặc định dùng local persistence trên trình duyệt; đặt tường minh
+    // để tránh phiên ẩn danh bị giới hạn theo tab nếu cấu hình trước đó thay đổi.
+    const visitorAuthPersistenceReady = setPersistence(
+      visitorAuth,
+      browserLocalPersistence
+    ).catch((err) => {
+      console.warn("Không thể thiết lập local persistence cho phiên ẩn danh:", err);
+    });
 
     // Elements
     const visitorSection = document.getElementById("visitorSection");
@@ -770,21 +782,56 @@
       setTimeout(() => toastEl.classList.remove("show"), 2800);
     }
 
-    // Nickname tùy chọn chỉ được lưu trong phiên tab hiện tại của trình duyệt.
-    try {
-      nicknameInput.value = sessionStorage.getItem(NICKNAME_SESSION_KEY) || "";
-    } catch (err) {
-      console.warn("Không thể đọc nickname từ phiên trình duyệt:", err);
+    // Nickname được lưu lâu dài trên chính trình duyệt/thiết bị này.
+    // Đồng thời tự chuyển nickname cũ từ sessionStorage sang localStorage.
+    function loadSavedNickname() {
+      try {
+        const saved = localStorage.getItem(NICKNAME_STORAGE_KEY);
+        if (saved !== null) return saved;
+      } catch (err) {
+        console.warn("Không thể đọc nickname từ localStorage:", err);
+      }
+
+      // Migration một lần cho người dùng đã đặt nickname ở phiên bản trước.
+      try {
+        const legacyNickname = sessionStorage.getItem(NICKNAME_STORAGE_KEY) || "";
+        if (legacyNickname) {
+          try {
+            localStorage.setItem(NICKNAME_STORAGE_KEY, legacyNickname);
+            sessionStorage.removeItem(NICKNAME_STORAGE_KEY);
+          } catch (err) {
+            console.warn("Không thể chuyển nickname cũ sang localStorage:", err);
+          }
+          return legacyNickname;
+        }
+      } catch (err) {
+        console.warn("Không thể đọc nickname cũ từ sessionStorage:", err);
+      }
+
+      return "";
     }
 
-    nicknameInput.addEventListener("input", () => {
+    function saveNicknameForBrowser(value) {
+      const nickname = String(value || "").trim().slice(0, 24);
       try {
-        const nickname = nicknameInput.value.trim().slice(0, 24);
-        if (nickname) sessionStorage.setItem(NICKNAME_SESSION_KEY, nickname);
-        else sessionStorage.removeItem(NICKNAME_SESSION_KEY);
+        if (nickname) localStorage.setItem(NICKNAME_STORAGE_KEY, nickname);
+        else localStorage.removeItem(NICKNAME_STORAGE_KEY);
       } catch (err) {
-        console.warn("Không thể lưu nickname trong phiên trình duyệt:", err);
+        console.warn("Không thể lưu nickname lâu dài trên trình duyệt:", err);
       }
+
+      // Dọn key cũ để localStorage là nguồn lưu chính.
+      try {
+        sessionStorage.removeItem(NICKNAME_STORAGE_KEY);
+      } catch (err) {
+        // Không ảnh hưởng đến chức năng nếu sessionStorage không khả dụng.
+      }
+    }
+
+    nicknameInput.value = loadSavedNickname();
+
+    nicknameInput.addEventListener("input", () => {
+      saveNicknameForBrowser(nicknameInput.value);
     });
 
     function formatTime(ts) {
@@ -812,6 +859,7 @@
     onAuthStateChanged(visitorAuth, async (user) => {
       if (!user) {
         try {
+          await visitorAuthPersistenceReady;
           await signInAnonymously(visitorAuth);
         } catch (err) {
           console.error("Lỗi đăng nhập ẩn danh:", err);
@@ -860,6 +908,7 @@
       const submitBtn = document.getElementById("submitBtn");
       const text = input.value.trim();
       const askerNickname = nicknameInput.value.trim().slice(0, 24);
+      saveNicknameForBrowser(askerNickname);
 
       if (!text || !visitorUser) return;
 
@@ -883,28 +932,16 @@
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-           
-body: JSON.stringify({
-  site: "AskMrStar",
-
-  // Thông tin câu hỏi
-  tag: selectedTag,
-  question: text,
-
-  // Thông tin người hỏi
-  askerNickname: askerNickname || "",
-  askerUid: visitorUser.uid,
-
-  // Thời gian gửi
-  submittedAt: new Date().toISOString(),
-
-  // Trạng thái ban đầu
-  status: "Chờ trả lời",
-
-  // Đường dẫn website
-  pageUrl: "https://mrstar-builder.github.io/AskMrStar/"
-})
-
+            body: JSON.stringify({
+              site: "AskMrStar",
+              tag: selectedTag,
+              question: text,
+              askerNickname,
+              askerUid: visitorUser.uid,
+              submittedAt: new Date().toISOString(),
+              status: "Chờ trả lời",
+              pageUrl: window.location.href
+            })
           }).catch((err) => console.warn("Không gửi được thông báo email:", err));
         }
 
