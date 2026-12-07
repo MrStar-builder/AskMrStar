@@ -125,7 +125,7 @@
     }
 
     /* Form Elements */
-    textarea, input[type="email"], input[type="password"] {
+    textarea, input[type="email"], input[type="password"], input[type="text"] {
       width: 100%;
       font-family: inherit;
       font-size: 16px;
@@ -399,6 +399,85 @@
       gap: 8px;
       margin-bottom: 14px;
     }
+
+    .nickname-wrap {
+      margin-bottom: 12px;
+    }
+
+    .nickname-wrap input {
+      min-height: 46px;
+    }
+
+    .nickname-note {
+      display: block;
+      margin: 5px 2px 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .admin-people-section {
+      margin-bottom: 22px;
+    }
+
+    .admin-section-note {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: -4px 4px 12px;
+    }
+
+    .person-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(51, 46, 42, 0.03);
+    }
+
+    .person-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .person-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin: 3px 0 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .person-editor {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .person-editor input {
+      min-width: 0;
+      flex: 1;
+      min-height: 38px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+
+    .asker-identification {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin: -4px 0 9px;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 420px) {
+      .person-editor {
+        align-items: stretch;
+      }
+      .person-editor .btn-small {
+        white-space: nowrap;
+      }
+    }
   </style>
 </head>
 <body>
@@ -445,6 +524,16 @@
         </div>
 
         <form id="askForm">
+          <div class="nickname-wrap">
+            <input
+              type="text"
+              id="askerNickname"
+              maxlength="24"
+              placeholder="Nickname (không bắt buộc)"
+              autocomplete="nickname"
+            />
+            <span class="nickname-note">Tạo nickname ẩn danh nếu bạn muốn. Nickname này chỉ dùng để phân biệt các cuộc trao đổi.</span>
+          </div>
           <textarea
             id="questionInput"
             maxlength="1000"
@@ -470,6 +559,13 @@
 
     <!-- ADMIN INBOX SECTION -->
     <section id="adminSection" class="hidden">
+      <div class="admin-people-section">
+        <div class="section-header">
+          <h2 class="section-title">Danh sách người hỏi</h2>
+        </div>
+        <p class="admin-section-note">Gán ID hoặc nickname riêng để nhận diện cùng một người qua nhiều câu hỏi. Nhãn do quản trị viên đặt chỉ hiển thị trong giao diện quản trị.</p>
+        <div id="adminPeopleList"></div>
+      </div>
       <div class="filter-tabs">
         <button type="button" class="tag-btn active" data-filter="unanswered">Chờ trả lời</button>
         <button type="button" class="tag-btn" data-filter="answered">Đã trả lời</button>
@@ -519,6 +615,7 @@
       onSnapshot,
       doc,
       updateDoc,
+      setDoc,
       deleteDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -558,6 +655,9 @@
     let unsubscribeAdmin = null;
     let adminFilter = "unanswered";
     let allAdminDocs = [];
+    let adminAskerLabels = {};
+    let unsubscribeAdminLabels = null;
+    const NICKNAME_SESSION_KEY = "mrstar_asker_nickname";
 
     // Elements
     const visitorSection = document.getElementById("visitorSection");
@@ -566,6 +666,8 @@
     const adminLoginCard = document.getElementById("adminLoginCard");
     const myQuestionsList = document.getElementById("myQuestionsList");
     const adminQuestionsList = document.getElementById("adminQuestionsList");
+    const adminPeopleList = document.getElementById("adminPeopleList");
+    const nicknameInput = document.getElementById("askerNickname");
     const myCount = document.getElementById("myCount");
     const toastEl = document.getElementById("toast");
 
@@ -574,6 +676,23 @@
       toastEl.classList.add("show");
       setTimeout(() => toastEl.classList.remove("show"), 2800);
     }
+
+    // Nickname tùy chọn chỉ được lưu trong phiên tab hiện tại của trình duyệt.
+    try {
+      nicknameInput.value = sessionStorage.getItem(NICKNAME_SESSION_KEY) || "";
+    } catch (err) {
+      console.warn("Không thể đọc nickname từ phiên trình duyệt:", err);
+    }
+
+    nicknameInput.addEventListener("input", () => {
+      try {
+        const nickname = nicknameInput.value.trim().slice(0, 24);
+        if (nickname) sessionStorage.setItem(NICKNAME_SESSION_KEY, nickname);
+        else sessionStorage.removeItem(NICKNAME_SESSION_KEY);
+      } catch (err) {
+        console.warn("Không thể lưu nickname trong phiên trình duyệt:", err);
+      }
+    });
 
     function formatTime(ts) {
       if (!ts || !ts.toDate) return "Vừa xong";
@@ -621,6 +740,10 @@
         unsubscribeAdmin();
         unsubscribeAdmin = null;
       }
+      if (unsubscribeAdminLabels) {
+        unsubscribeAdminLabels();
+        unsubscribeAdminLabels = null;
+      }
 
       if (isAdmin) {
         visitorSection.classList.add("hidden");
@@ -628,10 +751,12 @@
         adminSection.classList.remove("hidden");
         adminBar.classList.remove("hidden");
         listenAllQuestionsForAdmin();
+        listenAdminAskerLabels();
       } else {
         adminSection.classList.add("hidden");
         adminBar.classList.add("hidden");
         visitorSection.classList.remove("hidden");
+        adminAskerLabels = {};
       }
     });
 
@@ -641,6 +766,7 @@
       const input = document.getElementById("questionInput");
       const submitBtn = document.getElementById("submitBtn");
       const text = input.value.trim();
+      const askerNickname = nicknameInput.value.trim().slice(0, 24);
 
       if (!text || !visitorUser) return;
 
@@ -650,6 +776,7 @@
       try {
         await addDoc(collection(visitorDb, "questions"), {
           askerUid: visitorUser.uid,
+          askerNickname,
           tag: selectedTag,
           question: text,
           answer: null,
@@ -822,10 +949,122 @@
         items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         allAdminDocs = items;
         renderAdminQuestions();
+      }, (err) => {
+        console.error("Không thể tải danh sách câu hỏi:", err);
+        showToast("Không thể tải hộp thư quản trị.");
+      });
+    }
+
+    // Nhãn quản trị được lưu ở collection riêng, không ghi vào tài liệu câu hỏi.
+    // Vì vậy giao diện người hỏi không đọc và không hiển thị nhãn riêng này.
+    function listenAdminAskerLabels() {
+      unsubscribeAdminLabels = onSnapshot(collection(adminDb, "adminAskerLabels"), (snapshot) => {
+        const labels = {};
+        snapshot.forEach((docSnap) => {
+          labels[docSnap.id] = String(docSnap.data().label || "").trim();
+        });
+        adminAskerLabels = labels;
+        renderAdminQuestions();
+      }, (err) => {
+        console.error("Không thể tải ID riêng của người hỏi:", err);
+        showToast("Không tải được ID riêng. Hãy kiểm tra Firestore Security Rules.");
+      });
+    }
+
+    function defaultAskerId(uid) {
+      const shortUid = String(uid || "unknown").slice(-6).toUpperCase();
+      return `Khách-${shortUid}`;
+    }
+
+    function getAskerDisplayName(uid, nickname) {
+      const privateLabel = adminAskerLabels[uid];
+      if (privateLabel) return privateLabel;
+      if (nickname && nickname.trim()) return nickname.trim();
+      return defaultAskerId(uid);
+    }
+
+    function renderAdminPeople() {
+      adminPeopleList.innerHTML = "";
+
+      const people = new Map();
+      allAdminDocs.forEach((item) => {
+        const uid = item.askerUid || `unknown-${item.id}`;
+        if (!people.has(uid)) people.set(uid, []);
+        people.get(uid).push(item);
+      });
+
+      const groupedPeople = Array.from(people.entries()).sort((a, b) => {
+        const aTime = a[1][0]?.createdAt?.seconds || 0;
+        const bTime = b[1][0]?.createdAt?.seconds || 0;
+        return bTime - aTime;
+      });
+
+      if (groupedPeople.length === 0) {
+        adminPeopleList.innerHTML = `<div class="empty-state">Chưa có người hỏi nào.</div>`;
+        return;
+      }
+
+      groupedPeople.forEach(([uid, questions]) => {
+        const latestQuestion = questions[0];
+        const nickname = String(latestQuestion.askerNickname || "").trim();
+        const privateLabel = adminAskerLabels[uid] || "";
+        const displayName = getAskerDisplayName(uid, nickname);
+
+        const item = document.createElement("div");
+        item.className = "person-item";
+
+        const name = document.createElement("div");
+        name.className = "person-name";
+        name.textContent = displayName;
+
+        const meta = document.createElement("div");
+        meta.className = "person-meta";
+        meta.textContent = `Nickname người hỏi: ${nickname || "Chưa đặt"} • ${questions.length} câu hỏi • Mã phiên: ${String(uid).slice(-8)}`;
+
+        const editor = document.createElement("div");
+        editor.className = "person-editor";
+
+        const labelInput = document.createElement("input");
+        labelInput.type = "text";
+        labelInput.maxLength = 32;
+        labelInput.placeholder = "Gán ID riêng / nickname quản trị";
+        labelInput.value = privateLabel;
+        labelInput.setAttribute("aria-label", `ID riêng cho ${displayName}`);
+
+        const saveLabelBtn = document.createElement("button");
+        saveLabelBtn.type = "button";
+        saveLabelBtn.className = "btn-small btn-primary";
+        saveLabelBtn.style.marginLeft = "0";
+        saveLabelBtn.textContent = "Lưu ID";
+        saveLabelBtn.onclick = async () => {
+          const label = labelInput.value.trim().slice(0, 32);
+          try {
+            if (label) {
+              await setDoc(doc(adminDb, "adminAskerLabels", uid), {
+                label,
+                updatedAt: serverTimestamp()
+              }, { merge: true });
+              showToast("Đã lưu ID riêng cho người hỏi.");
+            } else if (privateLabel) {
+              await deleteDoc(doc(adminDb, "adminAskerLabels", uid));
+              showToast("Đã bỏ ID riêng. Tên hiển thị sẽ quay về nickname hoặc ID mặc định.");
+            } else {
+              showToast("Hãy nhập ID hoặc nickname muốn gán.");
+            }
+          } catch (err) {
+            console.error("Lỗi khi lưu ID riêng:", err);
+            showToast("Không thể lưu ID riêng. Hãy kiểm tra Firestore Security Rules.");
+          }
+        };
+
+        editor.append(labelInput, saveLabelBtn);
+        item.append(name, meta, editor);
+        adminPeopleList.appendChild(item);
       });
     }
 
     function renderAdminQuestions() {
+      renderAdminPeople();
       adminQuestionsList.innerHTML = "";
       const filtered = allAdminDocs.filter((item) => {
         if (adminFilter === "unanswered") return !item.answer;
@@ -845,6 +1084,11 @@
         const meta = document.createElement("div");
         meta.className = "q-meta";
         meta.textContent = `${item.tag || "💭 Vu vơ"} • ${formatTime(item.createdAt)}`;
+
+        const askerInfo = document.createElement("div");
+        askerInfo.className = "asker-identification";
+        const nickname = String(item.askerNickname || "").trim();
+        askerInfo.textContent = `Người hỏi: ${getAskerDisplayName(item.askerUid, nickname)} • Nickname: ${nickname || "Chưa đặt"}`;
 
         const qText = document.createElement("div");
         qText.className = "q-content";
@@ -883,18 +1127,24 @@
         saveBtn.onclick = async () => {
           const ans = replyInput.value.trim();
           if (!ans) return;
-          await updateDoc(doc(adminDb, "questions", item.id), {
-            answer: ans,
-            answeredAt: serverTimestamp()
-          });
-          showToast("Đã lưu câu trả lời!");
+          try {
+            await updateDoc(doc(adminDb, "questions", item.id), {
+              answer: ans,
+              answeredAt: serverTimestamp()
+            });
+            showToast("Đã lưu câu trả lời!");
+          } catch (err) {
+            console.error("Lỗi khi lưu câu trả lời:", err);
+            showToast("Không thể lưu câu trả lời. Vui lòng thử lại.");
+          }
         };
 
         actions.append(delBtn, saveBtn);
-        card.append(meta, qText, replyInput, actions);
+        card.append(meta, askerInfo, qText, replyInput, actions);
         adminQuestionsList.appendChild(card);
       });
     }
+
   </script>
 </body>
 </html>
