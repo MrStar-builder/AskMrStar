@@ -883,10 +883,28 @@
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              tag: selectedTag,
-              question: text
-            })
+           
+body: JSON.stringify({
+  site: "AskMrStar",
+
+  // Thông tin câu hỏi
+  tag: selectedTag,
+  question: text,
+
+  // Thông tin người hỏi
+  askerNickname: askerNickname || "",
+  askerUid: visitorUser.uid,
+
+  // Thời gian gửi
+  submittedAt: new Date().toISOString(),
+
+  // Trạng thái ban đầu
+  status: "Chờ trả lời",
+
+  // Đường dẫn website
+  pageUrl: "https://mrstar-builder.github.io/AskMrStar/"
+})
+
           }).catch((err) => console.warn("Không gửi được thông báo email:", err));
         }
 
