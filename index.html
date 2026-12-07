@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Góc hỏi đáp nhỏ của tôi</title>
+  <title>Góc hỏi đáp của Mr.Star ⭐ </title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -406,9 +406,9 @@
     <!-- HEADER -->
     <header>
       <div class="avatar-badge">✉️</div>
-      <h1>Có điều gì vu vơ muốn hỏi tôi không?</h1>
+      <h1>Có điều gì vu vơ muốn hỏi mình không?</h1>
       <p class="intro-text">
-        Bạn có thể gửi cho tôi một câu hỏi bất kỳ — về cuộc sống, một góc nhìn nào đó, hay một chút tò mò về chính tôi. Mọi thứ đều hoàn toàn ẩn danh. Nếu câu hỏi phù hợp và nằm trong những gì tôi có thể chia sẻ, tôi sẽ trả lời lại bạn ngay tại đây.
+        Bạn có thể gửi cho mình một câu hỏi bất kỳ — về cuộc sống, một góc nhìn nào đó, hay một chút tò mò về chính mình. Mọi thứ đều hoàn toàn ẩn danh. Nếu câu hỏi phù hợp và nằm trong những gì mình có thể chia sẻ, mình sẽ trả lời lại bạn ngay tại đây.
       </p>
     </header>
 
@@ -424,7 +424,7 @@
         <div class="tags" id="tagContainer">
           <button type="button" class="tag-btn active" data-tag="💭 Vu vơ">💭 Vu vơ</button>
           <button type="button" class="tag-btn" data-tag="🌿 Cuộc sống & Quan điểm">🌿 Cuộc sống & Quan điểm</button>
-          <button type="button" class="tag-btn" data-tag="☕ Về tôi">☕ Về tôi</button>
+          <button type="button" class="tag-btn" data-tag="☕ Về mình">☕ Về mình</button>
           <button type="button" class="tag-btn" data-tag="🎧 Tâm sự">🎧 Tâm sự</button>
         </div>
 
@@ -432,11 +432,11 @@
           <textarea
             id="questionInput"
             maxlength="1000"
-            placeholder="Viết điều bạn muốn hỏi tôi ở đây..."
+            placeholder="Viết điều bạn muốn hỏi mình ở đây..."
             required
           ></textarea>
           <div class="form-footer">
-            <span class="privacy-note">🔒 Ẩn danh 100% • Chỉ tôi và bạn thấy</span>
+            <span class="privacy-note">🔒 Ẩn danh 100% • Chỉ mình và bạn thấy</span>
             <button type="submit" id="submitBtn" class="btn-primary">Gửi câu hỏi</button>
           </div>
         </form>
@@ -477,7 +477,7 @@
 
     <footer>
       <div>Lưu phiên tự động trên trình duyệt này để bạn quay lại xem phản hồi.</div>
-      <button type="button" id="openAdminBtn" class="admin-trigger">🔑 Dành cho tôi</button>
+      <button type="button" id="openAdminBtn" class="admin-trigger">🔑 Dành cho mình</button>
     </footer>
   </div>
 
@@ -691,7 +691,7 @@
 
         const badge = document.createElement("span");
         badge.className = `status-badge ${item.answer ? "status-answered" : "status-waiting"}`;
-        badge.textContent = item.answer ? "Tôi đã trả lời" : "Đang chờ hồi âm";
+        badge.textContent = item.answer ? "Mình đã trả lời" : "Đang chờ hồi âm";
 
         meta.append(leftMeta, badge);
 
@@ -707,7 +707,7 @@
 
           const aLabel = document.createElement("div");
           aLabel.className = "a-label";
-          aLabel.textContent = `🌿 Tôi trả lời (${formatTime(item.answeredAt)})`;
+          aLabel.textContent = `🌿 Mình trả lời (${formatTime(item.answeredAt)})`;
 
           const aText = document.createElement("div");
           aText.className = "a-content";
