@@ -727,6 +727,35 @@
 
         card.append(meta, qText);
 
+        // Người đặt câu hỏi có thể xóa câu hỏi của chính mình
+        const visitorActions = document.createElement("div");
+        visitorActions.className = "admin-actions";
+
+        const visitorDelBtn = document.createElement("button");
+        visitorDelBtn.className = "btn-small btn-danger";
+        visitorDelBtn.textContent = "Xóa";
+        visitorDelBtn.onclick = async () => {
+          if (!visitorUser || item.askerUid !== visitorUser.uid) {
+            showToast("Bạn chỉ có thể xóa câu hỏi của chính mình.");
+            return;
+          }
+
+          if (confirm("Xóa câu hỏi này khỏi hộp thư của bạn? Câu trả lời (nếu có) cũng sẽ bị xóa.")) {
+            visitorDelBtn.disabled = true;
+            try {
+              await deleteDoc(doc(visitorDb, "questions", item.id));
+              showToast("Đã xóa câu hỏi.");
+            } catch (err) {
+              console.error("Lỗi khi người hỏi xóa câu hỏi:", err);
+              showToast("Không thể xóa câu hỏi. Vui lòng thử lại.");
+              visitorDelBtn.disabled = false;
+            }
+          }
+        };
+
+        visitorActions.appendChild(visitorDelBtn);
+        card.appendChild(visitorActions);
+
         if (item.answer) {
           const aBox = document.createElement("div");
           aBox.className = "a-box";
@@ -835,8 +864,15 @@
         delBtn.textContent = "Xóa";
         delBtn.onclick = async () => {
           if (confirm("Xóa câu hỏi này?")) {
-            await deleteDoc(doc(adminDb, "questions", item.id));
-            showToast("Đã xóa câu hỏi.");
+            delBtn.disabled = true;
+            try {
+              await deleteDoc(doc(adminDb, "questions", item.id));
+              showToast("Đã xóa câu hỏi.");
+            } catch (err) {
+              console.error("Lỗi khi quản trị viên xóa câu hỏi:", err);
+              showToast("Không thể xóa câu hỏi. Vui lòng thử lại.");
+              delBtn.disabled = false;
+            }
           }
         };
 
