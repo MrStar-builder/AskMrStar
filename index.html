@@ -402,6 +402,22 @@
   </style>
 </head>
 <body>
+  <div id="fbBrowserNotice" style="display:none; background:#332E2A; color:#FFF; padding:12px 16px; border-radius:14px; margin-bottom:16px; font-size:0.84rem; max-width:560px; width:100%; line-height:1.5;">
+  ⚠️ Bạn đang mở bằng trình duyệt của Facebook nên hộp thư có thể không được lưu lại. Hãy bấm dấu <strong>•••</strong> ở góc trên → chọn <strong>Mở bằng trình duyệt bên ngoài</strong> (Safari/Chrome) nhé!
+</div>
+
+<script>
+  (function() {
+    const ua = navigator.userAgent || "";
+    const isFacebookBrowser = /FBAN|FBAV/i.test(ua);
+    if (isFacebookBrowser) {
+      document.getElementById("fbBrowserNotice").style.display = "block";
+      if (/Android/i.test(ua)) {
+        window.location.href = "intent://mrstar-builder.github.io/AskMrStar/#Intent;scheme=https;end";
+      }
+    }
+  })();
+</script>
   <div class="container">
     <!-- HEADER -->
     <header>
