@@ -508,7 +508,7 @@
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     // =========================================================================
-    // KHU VỰC CẤU HÌNH ĐÃ CẬP NHẬT
+    // KHU VỰC CẤU HÌNH
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyD4f45c9Vq2wq22av7242Qa3EGgL6lLfwc",
@@ -522,19 +522,24 @@
 
     const ADMIN_EMAIL = "znerbensupper13@gmail.com";
     const ADMIN_UID = "R925WzOTAvdn2WNsTzNiACHnCeV2";
-
-    // URL Web App từ Google Apps Script (bỏ qua nếu chưa thiết lập)
     const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwVf5Gkqp729VfdaUHOc9A2hIpgyhmZBnod1V3Rgn13HRCh80_8dyeGse6WeU2_tB5MjQ/exec";
     // =========================================================================
 
-    const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    // Khởi tạo 2 phiên độc lập để đăng nhập/đăng xuất Admin không làm mất UID ẩn danh
+    const visitorApp = initializeApp(firebaseConfig);
+    const adminApp = initializeApp(firebaseConfig, "adminSession");
 
-    let currentUser = null;
+    const analytics = getAnalytics(visitorApp);
+    const visitorAuth = getAuth(visitorApp);
+    const visitorDb = getFirestore(visitorApp);
+
+    const adminAuth = getAuth(adminApp);
+    const adminDb = getFirestore(adminApp);
+
+    let visitorUser = null;
     let selectedTag = "💭 Vu vơ";
-    let unsubscribeSnapshot = null;
+    let unsubscribeVisitor = null;
+    let unsubscribeAdmin = null;
     let adminFilter = "unanswered";
     let allAdminDocs = [];
 
@@ -575,11 +580,11 @@
       });
     });
 
-    // Theo dõi trạng thái đăng nhập (Ẩn danh hoặc Admin)
-    onAuthStateChanged(auth, async (user) => {
+    // 1. Luồng ẩn danh cố định của người hỏi (không bao giờ bị ghi đè bởi Admin)
+    onAuthStateChanged(visitorAuth, async (user) => {
       if (!user) {
         try {
-          await signInAnonymously(auth);
+          await signInAnonymously(visitorAuth);
         } catch (err) {
           console.error("Lỗi đăng nhập ẩn danh:", err);
           myQuestionsList.innerHTML = `<div class="empty-state">Không thể kết nối máy chủ. Hãy kiểm tra lại cấu hình Firebase.</div>`;
@@ -587,12 +592,18 @@
         return;
       }
 
-      currentUser = user;
-      const isAdmin = !user.isAnonymous && (user.uid === ADMIN_UID || user.email === ADMIN_EMAIL);
+      visitorUser = user;
+      if (unsubscribeVisitor) unsubscribeVisitor();
+      listenMyQuestions(user.uid);
+    });
 
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
+    // 2. Luồng quản trị riêng biệt cho chủ trang
+    onAuthStateChanged(adminAuth, (user) => {
+      const isAdmin = user && (user.uid === ADMIN_UID || user.email === ADMIN_EMAIL);
+
+      if (unsubscribeAdmin) {
+        unsubscribeAdmin();
+        unsubscribeAdmin = null;
       }
 
       if (isAdmin) {
@@ -605,7 +616,6 @@
         adminSection.classList.add("hidden");
         adminBar.classList.add("hidden");
         visitorSection.classList.remove("hidden");
-        listenMyQuestions(user.uid);
       }
     });
 
@@ -616,14 +626,14 @@
       const submitBtn = document.getElementById("submitBtn");
       const text = input.value.trim();
 
-      if (!text || !currentUser) return;
+      if (!text || !visitorUser) return;
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Đang gửi...";
 
       try {
-        await addDoc(collection(db, "questions"), {
-          askerUid: currentUser.uid,
+        await addDoc(collection(visitorDb, "questions"), {
+          askerUid: visitorUser.uid,
           tag: selectedTag,
           question: text,
           answer: null,
@@ -632,7 +642,7 @@
         });
 
         // Gửi tín hiệu ngầm sang Google Apps Script để bắn email thông báo
-        if (EMAIL_WEBHOOK_URL && !EMAIL_WEBHOOK_URL.includes("YOUR_SCRIPT_ID")) {
+        if (EMAIL_WEBHOOK_URL) {
           fetch(EMAIL_WEBHOOK_URL, {
             method: "POST",
             mode: "no-cors",
@@ -657,8 +667,8 @@
 
     // Lắng nghe câu hỏi của CHỈ người hỏi hiện tại
     function listenMyQuestions(uid) {
-      const q = query(collection(db, "questions"), where("askerUid", "==", uid));
-      unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+      const q = query(collection(visitorDb, "questions"), where("askerUid", "==", uid));
+      unsubscribeVisitor = onSnapshot(q, (snapshot) => {
         const items = [];
         snapshot.forEach((docSnap) => {
           items.push({ id: docSnap.id, ...docSnap.data() });
@@ -737,7 +747,7 @@
       const email = document.getElementById("adminEmail").value.trim();
       const password = document.getElementById("adminPassword").value;
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(adminAuth, email, password);
         showToast("Chào mừng bạn quay lại!");
       } catch (err) {
         showToast("Sai email hoặc mật khẩu quản trị.");
@@ -745,7 +755,7 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
+      await signOut(adminAuth);
       showToast("Đã thoát chế độ quản trị.");
     });
 
@@ -759,7 +769,7 @@
     });
 
     function listenAllQuestionsForAdmin() {
-      unsubscribeSnapshot = onSnapshot(collection(db, "questions"), (snapshot) => {
+      unsubscribeAdmin = onSnapshot(collection(adminDb, "questions"), (snapshot) => {
         const items = [];
         snapshot.forEach((docSnap) => {
           items.push({ id: docSnap.id, ...docSnap.data() });
@@ -809,7 +819,7 @@
         delBtn.textContent = "Xóa";
         delBtn.onclick = async () => {
           if (confirm("Xóa câu hỏi này?")) {
-            await deleteDoc(doc(db, "questions", item.id));
+            await deleteDoc(doc(adminDb, "questions", item.id));
             showToast("Đã xóa câu hỏi.");
           }
         };
@@ -821,7 +831,7 @@
         saveBtn.onclick = async () => {
           const ans = replyInput.value.trim();
           if (!ans) return;
-          await updateDoc(doc(db, "questions", item.id), {
+          await updateDoc(doc(adminDb, "questions", item.id), {
             answer: ans,
             answeredAt: serverTimestamp()
           });
