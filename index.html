@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góc hỏi đáp nhỏ của tôi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --text: #332E2A;
+      --muted: #7C736A;
+      --accent: #E07A5F;
+      --accent-hover: #D0694E;
+      --accent-soft: #FDF0EC;
+      --sage: #5E8B7E;
+      --sage-soft: #EDF5F2;
+      --border: #EDE6DC;
+      --shadow: 0 8px 24px rgba(51, 46, 42, 0.05);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .avatar-badge {
+      width: 64px;
+      height: 64px;
+      background: var(--accent-soft);
+      border: 2px solid #F6D8CE;
+      border-radius: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(224, 122, 95, 0.12);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .intro-text {
+      font-size: 0.94rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    /* Topic Pills */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tag-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tag-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tag-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Form Elements */
+    textarea, input[type="email"], input[type="password"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: #FCFBF9;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus {
+      border-color: var(--accent);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.12);
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 11px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      margin-left: auto;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Section Title */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 26px 4px 12px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--border);
+      color: var(--muted);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* Thread Items */
+    .q-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(51, 46, 42, 0.03);
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .q-tag-label {
+      background: var(--bg);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .status-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .status-waiting {
+      background: #FFF6E5;
+      color: #B7791F;
+    }
+
+    .status-answered {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .q-content {
+      font-size: 0.96rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .a-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 12px;
+    }
+
+    .a-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .a-content {
+      font-size: 0.94rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1.5px dashed var(--border);
+      border-radius: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #332E2A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Footer & Admin */
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .admin-trigger {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.78rem;
+      opacity: 0.65;
+      margin-top: 6px;
+      padding: 4px 8px;
+    }
+
+    .admin-trigger:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .admin-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #332E2A;
+      color: #FFF;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFF;
+    }
+
+    .btn-danger {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: flex-end;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="avatar-badge">✉️</div>
+      <h1>Có điều gì vu vơ muốn hỏi tôi không?</h1>
+      <p class="intro-text">
+        Bạn có thể gửi cho tôi một câu hỏi bất kỳ — về cuộc sống, một góc nhìn nào đó, hay một chút tò mò về chính tôi. Mọi thứ đều hoàn toàn ẩn danh. Nếu câu hỏi phù hợp và nằm trong những gì tôi có thể chia sẻ, tôi sẽ trả lời lại bạn ngay tại đây.
+      </p>
+    </header>
+
+    <!-- ADMIN TOP BAR (Chỉ hiện khi bạn đăng nhập) -->
+    <div id="adminBar" class="admin-bar hidden">
+      <span>✨ Chế độ chủ trang (Admin)</span>
+      <button id="logoutBtn" class="btn-small btn-ghost">Đăng xuất</button>
+    </div>
+
+    <!-- VISITOR ASK FORM -->
+    <section id="visitorSection">
+      <div class="card">
+        <div class="tags" id="tagContainer">
+          <button type="button" class="tag-btn active" data-tag="💭 Vu vơ">💭 Vu vơ</button>
+          <button type="button" class="tag-btn" data-tag="🌿 Cuộc sống & Quan điểm">🌿 Cuộc sống & Quan điểm</button>
+          <button type="button" class="tag-btn" data-tag="☕ Về tôi">☕ Về tôi</button>
+          <button type="button" class="tag-btn" data-tag="🎧 Tâm sự">🎧 Tâm sự</button>
+        </div>
+
+        <form id="askForm">
+          <textarea
+            id="questionInput"
+            maxlength="1000"
+            placeholder="Viết điều bạn muốn hỏi tôi ở đây..."
+            required
+          ></textarea>
+          <div class="form-footer">
+            <span class="privacy-note">🔒 Ẩn danh 100% • Chỉ tôi và bạn thấy</span>
+            <button type="submit" id="submitBtn" class="btn-primary">Gửi câu hỏi</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- THREAD CỦA RIÊNG NGƯỜI HỎI -->
+      <div class="section-header">
+        <h2 class="section-title">Hộp thư của bạn</h2>
+        <span id="myCount" class="count-pill">0</span>
+      </div>
+      <div id="myQuestionsList">
+        <div class="empty-state">Đang tải hộp thư riêng của bạn...</div>
+      </div>
+    </section>
+
+    <!-- ADMIN INBOX SECTION -->
+    <section id="adminSection" class="hidden">
+      <div class="filter-tabs">
+        <button type="button" class="tag-btn active" data-filter="unanswered">Chờ trả lời</button>
+        <button type="button" class="tag-btn" data-filter="answered">Đã trả lời</button>
+        <button type="button" class="tag-btn" data-filter="all">Tất cả</button>
+      </div>
+      <div id="adminQuestionsList"></div>
+    </section>
+
+    <!-- ADMIN LOGIN CARD -->
+    <section id="adminLoginCard" class="card hidden">
+      <h3 style="font-size: 1rem; margin-bottom: 12px;">Đăng nhập chủ trang</h3>
+      <form id="adminLoginForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="email" id="adminEmail" placeholder="Email quản trị" required />
+        <input type="password" id="adminPassword" placeholder="Mật khẩu" required />
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px;">
+          <button type="button" id="cancelLoginBtn" class="btn-small" style="background: var(--border);">Đóng</button>
+          <button type="submit" class="btn-primary" style="margin-left: 0;">Vào quản trị</button>
+        </div>
+      </form>
+    </section>
+
+    <footer>
+      <div>Lưu phiên tự động trên trình duyệt này để bạn quay lại xem phản hồi.</div>
+      <button type="button" id="openAdminBtn" class="admin-trigger">🔑 Dành cho tôi</button>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- FIREBASE SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      where,
+      onSnapshot,
+      doc,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // =========================================================================
+    // KHU VỰC CẤU HÌNH ĐÃ CẬP NHẬT
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD4f45c9Vq2wq22av7242Qa3EGgL6lLfwc",
+      authDomain: "ask-me-d78bf.firebaseapp.com",
+      projectId: "ask-me-d78bf",
+      storageBucket: "ask-me-d78bf.firebasestorage.app",
+      messagingSenderId: "225332869332",
+      appId: "1:225332869332:web:1f9cdd81a8d3daf3cf2341",
+      measurementId: "G-2XFK0CY316"
+    };
+
+    const ADMIN_EMAIL = "znerbensupper13@gmail.com";
+    const ADMIN_UID = "R925WzOTAvdn2WNsTzNiACHnCeV2";
+
+    // URL Web App từ Google Apps Script (bỏ qua nếu chưa thiết lập)
+    const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
+    // =========================================================================
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let selectedTag = "💭 Vu vơ";
+    let unsubscribeSnapshot = null;
+    let adminFilter = "unanswered";
+    let allAdminDocs = [];
+
+    // Elements
+    const visitorSection = document.getElementById("visitorSection");
+    const adminSection = document.getElementById("adminSection");
+    const adminBar = document.getElementById("adminBar");
+    const adminLoginCard = document.getElementById("adminLoginCard");
+    const myQuestionsList = document.getElementById("myQuestionsList");
+    const adminQuestionsList = document.getElementById("adminQuestionsList");
+    const myCount = document.getElementById("myCount");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2800);
+    }
+
+    function formatTime(ts) {
+      if (!ts || !ts.toDate) return "Vừa xong";
+      const d = ts.toDate();
+      return d.toLocaleString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    }
+
+    // Chọn chủ đề tag
+    document.querySelectorAll("#tagContainer .tag-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tagContainer .tag-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedTag = btn.dataset.tag;
+      });
+    });
+
+    // Theo dõi trạng thái đăng nhập (Ẩn danh hoặc Admin)
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        try {
+          await signInAnonymously(auth);
+        } catch (err) {
+          console.error("Lỗi đăng nhập ẩn danh:", err);
+          myQuestionsList.innerHTML = `<div class="empty-state">Không thể kết nối máy chủ. Hãy kiểm tra lại cấu hình Firebase.</div>`;
+        }
+        return;
+      }
+
+      currentUser = user;
+      const isAdmin = !user.isAnonymous && (user.uid === ADMIN_UID || user.email === ADMIN_EMAIL);
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (isAdmin) {
+        visitorSection.classList.add("hidden");
+        adminLoginCard.classList.add("hidden");
+        adminSection.classList.remove("hidden");
+        adminBar.classList.remove("hidden");
+        listenAllQuestionsForAdmin();
+      } else {
+        adminSection.classList.add("hidden");
+        adminBar.classList.add("hidden");
+        visitorSection.classList.remove("hidden");
+        listenMyQuestions(user.uid);
+      }
+    });
+
+    // Gửi câu hỏi mới + Kích hoạt thông báo Gmail
+    document.getElementById("askForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("questionInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const text = input.value.trim();
+
+      if (!text || !currentUser) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang gửi...";
+
+      try {
+        await addDoc(collection(db, "questions"), {
+          askerUid: currentUser.uid,
+          tag: selectedTag,
+          question: text,
+          answer: null,
+          createdAt: serverTimestamp(),
+          answeredAt: null
+        });
+
+        // Gửi tín hiệu ngầm sang Google Apps Script để bắn email thông báo
+        if (EMAIL_WEBHOOK_URL && !EMAIL_WEBHOOK_URL.includes("YOUR_SCRIPT_ID")) {
+          fetch(EMAIL_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              tag: selectedTag,
+              question: text
+            })
+          }).catch((err) => console.warn("Không gửi được thông báo email:", err));
+        }
+
+        input.value = "";
+        showToast("Đã gửi câu hỏi ẩn danh thành công ✨");
+      } catch (err) {
+        console.error(err);
+        showToast("Có lỗi xảy ra khi gửi, thử lại nhé!");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Gửi câu hỏi";
+      }
+    });
+
+    // Lắng nghe câu hỏi của CHỈ người hỏi hiện tại
+    function listenMyQuestions(uid) {
+      const q = query(collection(db, "questions"), where("askerUid", "==", uid));
+      unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+        const items = [];
+        snapshot.forEach((docSnap) => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        items.sort((a, b) => (b.createdAt?.seconds || Date.now() / 1000) - (a.createdAt?.seconds || Date.now() / 1000));
+
+        myCount.textContent = items.length;
+        renderVisitorQuestions(items);
+      });
+    }
+
+    function renderVisitorQuestions(items) {
+      myQuestionsList.innerHTML = "";
+      if (items.length === 0) {
+        myQuestionsList.innerHTML = `<div class="empty-state">Bạn chưa gửi câu hỏi nào. Thử thả một câu vu vơ ở khung bên trên nhé!</div>`;
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "q-item";
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+
+        const leftMeta = document.createElement("span");
+        leftMeta.className = "q-tag-label";
+        leftMeta.textContent = `${item.tag || "💭 Vu vơ"} • ${formatTime(item.createdAt)}`;
+
+        const badge = document.createElement("span");
+        badge.className = `status-badge ${item.answer ? "status-answered" : "status-waiting"}`;
+        badge.textContent = item.answer ? "Tôi đã trả lời" : "Đang chờ hồi âm";
+
+        meta.append(leftMeta, badge);
+
+        const qText = document.createElement("div");
+        qText.className = "q-content";
+        qText.textContent = item.question;
+
+        card.append(meta, qText);
+
+        if (item.answer) {
+          const aBox = document.createElement("div");
+          aBox.className = "a-box";
+
+          const aLabel = document.createElement("div");
+          aLabel.className = "a-label";
+          aLabel.textContent = `🌿 Tôi trả lời (${formatTime(item.answeredAt)})`;
+
+          const aText = document.createElement("div");
+          aText.className = "a-content";
+          aText.textContent = item.answer;
+
+          aBox.append(aLabel, aText);
+          card.appendChild(aBox);
+        }
+
+        myQuestionsList.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // PHẦN QUẢN TRỊ DÀNH CHO BẠN (ADMIN)
+    // =========================================================================
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      adminLoginCard.classList.toggle("hidden");
+    });
+
+    document.getElementById("cancelLoginBtn").addEventListener("click", () => {
+      adminLoginCard.classList.add("hidden");
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast("Chào mừng bạn quay lại!");
+      } catch (err) {
+        showToast("Sai email hoặc mật khẩu quản trị.");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Đã thoát chế độ quản trị.");
+    });
+
+    document.querySelectorAll("#adminSection .filter-tabs .tag-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#adminSection .filter-tabs .tag-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        adminFilter = btn.dataset.filter;
+        renderAdminQuestions();
+      });
+    });
+
+    function listenAllQuestionsForAdmin() {
+      unsubscribeSnapshot = onSnapshot(collection(db, "questions"), (snapshot) => {
+        const items = [];
+        snapshot.forEach((docSnap) => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        allAdminDocs = items;
+        renderAdminQuestions();
+      });
+    }
+
+    function renderAdminQuestions() {
+      adminQuestionsList.innerHTML = "";
+      const filtered = allAdminDocs.filter((item) => {
+        if (adminFilter === "unanswered") return !item.answer;
+        if (adminFilter === "answered") return !!item.answer;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        adminQuestionsList.innerHTML = `<div class="empty-state">Không có câu hỏi nào trong mục này.</div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "q-item";
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        meta.textContent = `${item.tag || "💭 Vu vơ"} • ${formatTime(item.createdAt)}`;
+
+        const qText = document.createElement("div");
+        qText.className = "q-content";
+        qText.style.marginBottom = "12px";
+        qText.textContent = item.question;
+
+        const replyInput = document.createElement("textarea");
+        replyInput.style.minHeight = "80px";
+        replyInput.placeholder = "Viết câu trả lời của bạn...";
+        replyInput.value = item.answer || "";
+
+        const actions = document.createElement("div");
+        actions.className = "admin-actions";
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-small btn-danger";
+        delBtn.textContent = "Xóa";
+        delBtn.onclick = async () => {
+          if (confirm("Xóa câu hỏi này?")) {
+            await deleteDoc(doc(db, "questions", item.id));
+            showToast("Đã xóa câu hỏi.");
+          }
+        };
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "btn-small btn-primary";
+        saveBtn.style.marginLeft = "0";
+        saveBtn.textContent = item.answer ? "Cập nhật trả lời" : "Gửi trả lời";
+        saveBtn.onclick = async () => {
+          const ans = replyInput.value.trim();
+          if (!ans) return;
+          await updateDoc(doc(db, "questions", item.id), {
+            answer: ans,
+            answeredAt: serverTimestamp()
+          });
+          showToast("Đã lưu câu trả lời!");
+        };
+
+        actions.append(delBtn, saveBtn);
+        card.append(meta, qText, replyInput, actions);
+        adminQuestionsList.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
